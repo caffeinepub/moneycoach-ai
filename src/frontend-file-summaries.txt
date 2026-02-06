@@ -1,0 +1,18 @@
+{
+  "frontend/src/App.tsx": "Main application component that sets up routing with TanStack Router, wraps the app with SessionProvider and ThemeProvider, and defines all routes (landing, dashboard, add expense, AI coach).",
+  "frontend/src/main.tsx": "Application entry point that creates the React root and wraps the app with QueryClientProvider for React Query state management.",
+  "frontend/src/session/useAnonymousSession.ts": "Custom hook that creates or retrieves a persisted anonymous session ID from localStorage and initializes it with the backend on first use.",
+  "frontend/src/session/SessionProvider.tsx": "React context provider that makes the anonymous session ID available throughout the app via useSession hook.",
+  "frontend/src/hooks/useQueries.ts": "React Query hooks for all backend operations including fetching weekly expenses, stats, adding expenses, and checking nudges with automatic cache invalidation.",
+  "frontend/src/components/AppLayout.tsx": "Layout wrapper component that provides consistent page structure with max-width container, padding, and footer with attribution across all routes.",
+  "frontend/src/pages/LandingScreen.tsx": "Landing page with hero section, app branding, call-to-action button, hero image, and feature cards showcasing AI insights, habit tracking, and smart coaching.",
+  "frontend/src/pages/DashboardScreen.tsx": "Main dashboard displaying weekly spending summary with total and top category, AI-generated insight card, and action buttons to add expenses or chat with AI coach.",
+  "frontend/src/pages/AddExpenseScreen.tsx": "Expense entry form with amount input, category dropdown (Food/Transport/Shopping/Entertainment/Bills/Other), auto-filled date/time display, and save functionality that returns to dashboard.",
+  "frontend/src/pages/AICoachScreen.tsx": "Interactive chat interface with scrollable message history, user/assistant message bubbles, and input field for conversing with the AI money coach using spending context.",
+  "frontend/src/ai/prompts.ts": "Defines exact prompt templates for daily insights and coach chat with placeholder substitution utility function.",
+  "frontend/src/ai/insight.ts": "Generates dashboard AI insights using template-based responses matched to detected spending habits, with 80-word limit enforcement and friendly fallbacks.",
+  "frontend/src/ai/coach.ts": "Generates contextual AI coach chat responses based on user questions, detected habits, and spending patterns with empathetic, actionable advice.",
+  "frontend/src/lib/utils.ts": "Utility functions including cn() for className merging and categoryToString() for converting backend category enums to display strings.",
+  "frontend/src/index.css": "Global styles with warm earth-tone OKLCH color system for both light and dark modes, avoiding blue/purple palette for a calm personal-finance aesthetic.",
+  "frontend/tailwind.config.js": "Tailwind configuration extending the theme with warm color tokens, Inter font family, custom shadows, and consistent border radius values."
+}

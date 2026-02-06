@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Build MoneyCoach AI: a free web app with anonymous (no-login) sessions, manual expense tracking, behaviour-rule analysis, AI-generated insights, and an AI coach chat, using minimal GDPR-friendly storage. Email-only login is not included due to platform limitation.",
+  "architectural_notes": [
+    "Use anonymous sessions only (no login); init session on landing/start.",
+    "Email-only login screen/flow is excluded because email feature is disabled on the platform.",
+    "AI features (insights + chat) must use internally available AI only; no external AI providers.",
+    "Minimal GDPR-friendly storage: Expenses + Session tables; no bank data."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "imageRequirements": "## Required Images\n- Calm personal-finance hero illustration with abstract coins, receipt shapes, and a notebook in warm earth tones (moneycoach-hero.dim_1600x900.png)\n- Simple app mark icon combining a coin + checkmark motif, flat vector style, warm neutral palette (moneycoach-mark.dim_512x512.png)",
+  "existing_features": [
+    {
+      "id": "feature-implement-anonymous-no-login-session-initialization-on-first-app-use-and-persist-a-session-id-locally-so-a-returning-user-continues-the-same-session-without-any-authentication-flow",
+      "title": "Implement anonymous, no-login session initialization on first app use and persist a session_id locally so a returning user continues the same session without any authentication flow.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-the-landingscreen-ui-with-the-specified-copy-and-a-single-primary-call-to-action-that-starts-the-app-using-anonymous-access-and-routes-to-the-dashboard",
+      "title": "Create the LandingScreen UI with the specified copy and a single primary call-to-action that starts the app using anonymous access and routes to the dashboard.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-dashboardscreen-to-load-the-last-7-days-of-expenses-for-the-current-session-and-display-weekly-total-spend-top-category-and-an-ai-insight-card-containing-the-generated-insight-text",
+      "title": "Build DashboardScreen to load the last 7 days of expenses for the current session and display: weekly total spend (₹), top category, and an AI Insight card containing the generated insight text.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-addexpensescreen-page-or-modal-that-allows-manual-expense-entry-with-inputs-amount-number-category-food-transport-shopping-entertainment-bills-other-and-auto-filled-date-time-saving-persists-the-expense-for-the-current-session-and-returns-to-dashboardscreen-with-refreshed-stats-and-ai-insight",
+      "title": "Create AddExpenseScreen (page or modal) that allows manual expense entry with inputs: Amount (number), Category (Food/Transport/Shopping/Entertainment/Bills/Other), and auto-filled Date/Time; saving persists the expense for the current session and returns to DashboardScreen with refreshed stats and AI insight.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-dailyinsightai-generation-for-the-dashboard-using-the-user-provided-prompt-exactly-filling-in-detectedhabits-and-ensure-the-output-is-friendly-non-judgmental-jargon-free-explains-why-suggests-one-small-improvement-and-is-under-80-words",
+      "title": "Implement DailyInsightAI generation for the dashboard using the user-provided prompt exactly, filling in DetectedHabits, and ensure the output is friendly, non-judgmental, jargon-free, explains why, suggests one small improvement, and is under 80 words.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-aicoachscreen-with-chat-history-and-input-box-placeholder-ask-me-about-your-spending-habits-and-generate-responses-using-the-provided-chat-prompt-with-injected-detectedhabits-week-total-and-top-category-context",
+      "title": "Create AICoachScreen with chat history and input box (placeholder: “Ask me about your spending habits…”) and generate responses using the provided chat prompt with injected DetectedHabits, WEEK_TOTAL, and TOP_CATEGORY context.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-coherent-non-blue-non-purple-visual-theme-and-layout-system-across-landingscreen-dashboardscreen-addexpensescreen-and-aicoachscreen-typography-spacing-card-style-button-hierarchy-consistent-with-a-calm-personal-finance-coach-feel",
+      "title": "Add a coherent, non-blue/non-purple visual theme and layout system across LandingScreen, DashboardScreen, AddExpenseScreen, and AICoachScreen (typography, spacing, card style, button hierarchy) consistent with a calm personal-finance coach feel.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-generated-static-image-assets-to-the-frontend-and-incorporate-them-into-the-ui-e-g-landing-hero-and-app-mark-by-serving-them-from-frontend-public-assets-generated-without-routing-images-through-the-backend",
+      "title": "Add generated static image assets to the frontend and incorporate them into the UI (e.g., landing hero and app mark) by serving them from frontend/public/assets/generated without routing images through the backend.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Landing screen with Start Free (no-login) that initializes an anonymous session and routes to Dashboard",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Dashboard screen showing weekly spend total, top category, and AI Insight card; includes actions to Add Expense and Ask AI Coach",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Add Expense screen/modal to enter amount and category (Food/Transport/Shopping/Entertainment/Bills/Other) with auto-filled time/date; save to database and refresh analysis",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "BehaviourRules engine to detect up to 2 spending habits (late-night impulse, weekend overspending, category dominance) from recent expenses",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "DailyInsightAI block to generate a friendly <80-word AI insight from detected habits and spending summary for the dashboard",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "AI Coach chat screen using habits + weekly summary context to provide short, empathetic, actionable replies",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "NudgeEngine background logic to generate smart nudges at most once per day based on repeated overspending patterns",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Data storage schema: Expenses table (amount, category, time, date, day_of_week) and Session table (session_id, optional email omitted)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Implement backend persistence for minimal GDPR-friendly storage scoped to the anonymous session: an Expenses collection and a Session record keyed by session_id.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Implement BehaviourRules as a deterministic rules engine that analyzes recent expenses and outputs up to 2 friendly habit strings based on: late-night impulse spending, weekend overspending, and category dominance.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Implement NudgeEngine background logic that runs at most once per day per session and produces a nudge message when the user overspends in the same category 3 times, using the provided example nudge template.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "MoneyCoach AI",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

@@ -1,0 +1,107 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-06T09:01:20.099Z",
+  "summary": "Diff adds an anonymous-session-based frontend flow with Landing/Dashboard/Add Expense/AI Coach screens, warm theme tokens, and a Motoko backend with session + expense storage and basic stats. However, several requested AI/rules behaviors and data fields are not evidenced in the diff, and Internet Identity/auth-related code appears despite the constraint to avoid any login/auth flows.",
+  "missing_requirements": [
+    {
+      "id": "REQ-3",
+      "requirement": "Each saved expense stores: amount, category, time, date, day_of_week; session records store at least session_id; email is not stored or required.",
+      "reason": "Backend Expense type only includes amount, category, and a single timestamp; there is no explicit persisted time/date/day_of_week structure evidenced.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Dashboard loads last 7 days of expenses for the current session and computes weekly total and top category based on that window.",
+      "reason": "Frontend Dashboard uses useStats(), and backend getStats() appears to compute totals over session.expenses without filtering to the last 7 days; getWeeklyExpenses() exists but is not used for stats computation in shown code.",
+      "evidence": [
+        "frontend/src/pages/DashboardScreen.tsx",
+        "frontend/src/hooks/useQueries.ts",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "requirement": "Implement BehaviourRules deterministic rules engine (late-night impulse, weekend overspending, category dominance) returning 0–2 habit strings with specified thresholds and deterministic ordering.",
+      "reason": "Backend getStats() returns habits = [] with no evidence of any rules engine or habit detection implementation matching the specified rules/thresholds.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "requirement": "DailyInsightAI generation uses the user-provided prompt exactly (with {{DetectedHabits}} substitution) and outputs <80 words; still friendly/actionable with no habits.",
+      "reason": "Frontend insight generation is template/heuristic based and does not use the prompt verbatim to generate the displayed output. The code substitutes DAILY_INSIGHT_PROMPT but then ignores it and returns hardcoded/template text instead.",
+      "evidence": [
+        "frontend/src/ai/insight.ts",
+        "frontend/src/ai/prompts.ts"
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "requirement": "AI Coach responses are generated using the provided chat prompt with substitutions (DetectedHabits, WEEK_TOTAL, TOP_CATEGORY) and chat input has placeholder “Ask me about your spending habits…”.",
+      "reason": "Coach generation uses keyword/template responses and does not use COACH_CHAT_PROMPT for generation; the chat input placeholder is not visible in the truncated AICoachScreen snippet so cannot be confirmed.",
+      "evidence": [
+        "frontend/src/ai/coach.ts",
+        "frontend/src/ai/prompts.ts",
+        "frontend/src/pages/AICoachScreen.tsx"
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "requirement": "NudgeEngine runs at most once per day per session, triggers on same-category overspend 3 times, stores nudges and allows fetching.",
+      "reason": "Backend includes a checkAndSendNudge function but its implementation is truncated; the shown code does not evidence once-per-day gating, the 3x overspend-in-category condition, or nudge storage/retrieval.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useQueries.ts"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Internet Identity authentication/context wiring (AuthClient, identity-based actor creation).",
+      "reason": "BuildRequest explicitly requires anonymous no-login usage and forbids authentication flows; diff adds InternetIdentityProvider/useInternetIdentity and uses identity in actor creation logic.",
+      "evidence": [
+        "frontend/src/main.tsx",
+        "frontend/src/hooks/useInternetIdentity.ts",
+        "frontend/src/hooks/useActor.ts"
+      ]
+    },
+    {
+      "description": "Footer attribution link to caffeine.ai with heart icon.",
+      "reason": "Not requested in BuildRequest requirements or acceptance criteria; adds extra UI/branding content.",
+      "evidence": [
+        "frontend/src/components/AppLayout.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.74,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/ai/coach.ts",
+    "frontend/src/ai/insight.ts",
+    "frontend/src/ai/prompts.ts",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/lib/utils.ts",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/AICoachScreen.tsx",
+    "frontend/src/pages/AddExpenseScreen.tsx",
+    "frontend/src/pages/DashboardScreen.tsx",
+    "frontend/src/pages/LandingScreen.tsx",
+    "frontend/src/session/SessionProvider.tsx",
+    "frontend/src/session/useAnonymousSession.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

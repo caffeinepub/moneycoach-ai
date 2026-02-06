@@ -1,2 +1,3 @@
-# moneycoach-ai
-Exported from Caffeine project: MoneyCoach AI
+## MoneyCoach AI
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`

@@ -1,0 +1,233 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "MoneyCoach AI MVP (Anonymous) — Frontend",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Initialize and persist an anonymous no-login session_id locally and reuse it across visits.",
+      "acceptanceCriteria": [
+        "First visit creates a new anonymous session_id and persists it (e.g., in local storage).",
+        "Subsequent visits reuse the existing session_id and do not create a new one unless the user clears site data.",
+        "No email input, email storage, or Internet Identity login is required to use the app."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/main.tsx",
+          "operation": "modify",
+          "description": "Remove Internet Identity provider wiring from the React root so the app has no authentication flow; keep React Query provider for data fetching."
+        },
+        {
+          "path": "frontend/src/session/useAnonymousSession.ts",
+          "operation": "create",
+          "description": "Add a hook that creates or reuses a locally persisted anonymous session_id (localStorage) and exposes it to the app; on first creation, trigger backend session initialization via the frontend backend client."
+        },
+        {
+          "path": "frontend/src/session/SessionProvider.tsx",
+          "operation": "create",
+          "description": "Add a lightweight SessionProvider/Context that uses useAnonymousSession and makes session_id available to all screens; ensure session initialization happens once per browser profile."
+        },
+        {
+          "path": "frontend/src/lib/backendClient.ts",
+          "operation": "create",
+          "description": "Create a typed backend client wrapper used by the frontend to call available backend capabilities (initializeSession, getWeeklyExpenses, getStats, addExpense, checkAndSendNudge) using the generated declarations/core-infrastructure setup."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Wrap the routed application with SessionProvider so all routes can access the anonymous session_id, and ensure the initial route can initialize/reuse the session."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Create the LandingScreen UI with specified copy and a single CTA that starts anonymous access and routes to dashboard.",
+      "acceptanceCriteria": [
+        "LandingScreen displays title “Free AI Money Coach” and subtitle “Understand why you spend. Spend better.”",
+        "Clicking “Start Free (No Login)” initializes/reuses the anonymous session and navigates to DashboardScreen.",
+        "No “Continue with Email” button or EmailScreen route is shown anywhere in the UI."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/LandingScreen.tsx",
+          "operation": "create",
+          "description": "Implement LandingScreen with the exact title/subtitle copy and a single primary “Start Free (No Login)” CTA; use shadcn-ui components (e.g., Button, Card) for layout and hierarchy (Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire LandingScreen into routing and ensure the CTA navigates to DashboardScreen after ensuring a session_id exists."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Build DashboardScreen to load last 7 days of expenses and display weekly summary + AI Insight, with navigation to Add Expense and AI Coach.",
+      "acceptanceCriteria": [
+        "On dashboard load, the app fetches expenses from the last 7 days for the current session and computes WEEK_TOTAL and TOP_CATEGORY.",
+        "Dashboard shows a Weekly Summary card with currency symbol “₹” and the computed totals.",
+        "Dashboard shows an “AI Insight” card with generated text based on BehaviourRules output and spending summary.",
+        "Dashboard includes buttons for “Add Expense” and “Ask AI Coach” that navigate to their respective screens/modals."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/DashboardScreen.tsx",
+          "operation": "create",
+          "description": "Implement DashboardScreen that uses session_id to load weekly expenses/stats via the backend client (prefer getStats when available), computes/render weekly total (₹) and top category, renders an AI Insight card, and provides navigation buttons to AddExpenseScreen and AICoachScreen; compose shadcn-ui components for cards/buttons (Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/hooks/useDashboardData.ts",
+          "operation": "create",
+          "description": "Add a React Query-based hook that fetches last 7 days expenses and/or stats for the current session_id, derives WEEK_TOTAL and TOP_CATEGORY, and exposes loading/error states for DashboardScreen."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Register DashboardScreen route and ensure it is reachable from LandingScreen and after saving an expense; ensure navigation buttons route to AddExpenseScreen and AICoachScreen."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Create AddExpenseScreen to enter amount/category with auto-filled date/time and persist expense for the current session, then return to dashboard refreshed.",
+      "acceptanceCriteria": [
+        "Add Expense UI includes Amount input, Category dropdown with exactly the specified categories, and non-editable (or defaulted) Date/Time fields auto-filled to current values.",
+        "Saving an expense persists it to backend storage under the current session_id.",
+        "After save, the app navigates back to DashboardScreen and re-fetches/recomputes weekly summary + habits + AI insight."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AddExpenseScreen.tsx",
+          "operation": "create",
+          "description": "Implement AddExpenseScreen (page) with Amount (number), Category dropdown containing exactly Food/Transport/Shopping/Entertainment/Bills/Other (mapped to backend Category enum values), and auto-filled non-editable Date/Time display; use shadcn-ui form inputs/selects/buttons (Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/hooks/useAddExpense.ts",
+          "operation": "create",
+          "description": "Add a React Query mutation hook that calls backend addExpense with session_id and, on success, invalidates dashboard queries so the refreshed summary/insight appears after navigating back."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire AddExpenseScreen into routing and ensure DashboardScreen's “Add Expense” navigates here; after successful save, navigate back to DashboardScreen."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Display DailyInsightAI on the dashboard using the exact prompt text template with DetectedHabits substituted and enforce <80 words in UI.",
+      "acceptanceCriteria": [
+        "The exact prompt text is used verbatim aside from substituting {{DetectedHabits}}.",
+        "The generated dashboard insight is displayed in the AI Insight card.",
+        "The displayed insight is capped to < 80 words (enforced in UI and/or generation).",
+        "If no habits are detected, the insight still renders and remains friendly and actionable (without inventing habits)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/ai/prompts.ts",
+          "operation": "create",
+          "description": "Add constants for the exact DailyInsightAI prompt text (verbatim) and helper(s) to substitute {{DetectedHabits}} without altering any other text."
+        },
+        {
+          "path": "frontend/src/ai/insight.ts",
+          "operation": "create",
+          "description": "Add a frontend utility to enforce the <80 words display cap (truncate or reflow safely) and to provide a friendly fallback insight when habits are empty, without inventing habits."
+        },
+        {
+          "path": "frontend/src/pages/DashboardScreen.tsx",
+          "operation": "modify",
+          "description": "Ensure AI Insight card uses the backend-provided insight when available and applies the <80 words UI cap; if backend insight is missing/empty, render a deterministic friendly fallback derived from habits/summary using the prompt constants."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Create AICoachScreen with chat history + input and generate short supportive replies using the provided chat prompt context.",
+      "acceptanceCriteria": [
+        "Chat screen shows a scrollable chat history and a text input with the exact placeholder text.",
+        "Submitting a user message appends it to history and triggers an AI response generated from the provided prompt with substitutions.",
+        "AI replies are short, empathetic, avoid shame, and include exactly one actionable tip per message (best-effort with guardrails).",
+        "Chat uses the current session’s latest computed habits and weekly summary context."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AICoachScreen.tsx",
+          "operation": "create",
+          "description": "Implement AICoachScreen with a scrollable chat history, an input box using the exact placeholder “Ask me about your spending habits…”, and send button/enter-to-send; compose shadcn-ui components where applicable (Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/ai/coach.ts",
+          "operation": "create",
+          "description": "Add the exact chat prompt template (verbatim) and a frontend response generator that injects DetectedHabits/WEEK_TOTAL/TOP_CATEGORY and produces a short, empathetic reply containing exactly one actionable tip (deterministic, no external AI providers)."
+        },
+        {
+          "path": "frontend/src/hooks/useCoachContext.ts",
+          "operation": "create",
+          "description": "Create a hook that pulls the latest habits and weekly summary (WEEK_TOTAL, TOP_CATEGORY) from the same dashboard data source (or fetches via backend client) so chat always uses current session context."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire AICoachScreen into routing and ensure DashboardScreen “Ask AI Coach” navigates to it."
+        }
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "summary": "Add a coherent calm personal-finance theme (non-blue/non-purple) across all screens with consistent typography, spacing, cards, and button hierarchy.",
+      "acceptanceCriteria": [
+        "App uses a consistent color palette (avoiding blue & purple), typography, and component styling across all screens.",
+        "Primary/secondary button styles are clearly differentiated and consistent.",
+        "Cards (Weekly Summary, AI Insight) share a consistent design language."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Define global theme CSS variables and base styles to establish a warm earth-tone palette (avoid blue/purple), calm typography defaults, consistent card surfaces, and button hierarchy via Tailwind/shadcn token variables."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust/extend Tailwind theme tokens as needed to support the warm neutral palette and consistent spacing/typography across the app without introducing new global stylesheet entry points."
+        },
+        {
+          "path": "frontend/src/components/AppLayout.tsx",
+          "operation": "create",
+          "description": "Add an AppLayout wrapper for consistent page padding, max-width, and header/brand placement shared across Landing/Dashboard/AddExpense/AI Coach; compose shadcn-ui primitives as needed (Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wrap all routed screens with AppLayout so the visual system is consistent across LandingScreen, DashboardScreen, AddExpenseScreen, and AICoachScreen."
+        }
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "summary": "Add generated static images under frontend/public/assets/generated and incorporate them into the Landing UI without backend image routing.",
+      "acceptanceCriteria": [
+        "Generated image files exist under frontend/public/assets/generated and are referenced directly by the frontend.",
+        "LandingScreen visibly includes the hero illustration and the app mark in a tasteful, non-distracting way.",
+        "No backend endpoints are created to serve these static images."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/public/assets/generated/moneycoach-hero.dim_1600x900.png",
+          "operation": "create",
+          "description": "Add the generated hero illustration asset at the exact path frontend/public/assets/generated/moneycoach-hero.dim_1600x900.png so it can be served statically by the frontend build."
+        },
+        {
+          "path": "frontend/public/assets/generated/moneycoach-mark.dim_512x512.png",
+          "operation": "create",
+          "description": "Add the generated app mark asset at the exact path frontend/public/assets/generated/moneycoach-mark.dim_512x512.png so it can be served statically by the frontend build."
+        },
+        {
+          "path": "frontend/src/pages/LandingScreen.tsx",
+          "operation": "modify",
+          "description": "Reference and render the static hero and app mark images from frontend/public/assets/generated/moneycoach-hero.dim_1600x900.png and frontend/public/assets/generated/moneycoach-mark.dim_512x512.png within the landing layout in a calm, non-distracting way."
+        }
+      ]
+    }
+  ]
+}

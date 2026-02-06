@@ -1,0 +1,243 @@
+{
+  "kind": "build_request",
+  "title": "MoneyCoach AI MVP (Anonymous): Expense tracking, behavior rules, AI insights, and AI coach chat",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement anonymous, no-login session initialization on first app use and persist a session_id locally so a returning user continues the same session without any authentication flow.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "I can only build the no-login anonymous version.",
+          "Button 1: Start Free (No Login)\n\n→ create anonymous session\n→ go to DashboardScreen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "First visit creates a new anonymous session_id and persists it (e.g., in local storage).",
+        "Subsequent visits reuse the existing session_id and do not create a new one unless the user clears site data.",
+        "No email input, email storage, or Internet Identity login is required to use the app."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Create the LandingScreen UI with the specified copy and a single primary call-to-action that starts the app using anonymous access and routes to the dashboard.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 0: LANDING / START SCREEN\nTitle: “Free AI Money Coach”\nSubtitle: “Understand why you spend. Spend better.”\nButton 1: Start Free (No Login)\n→ go to DashboardScreen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "LandingScreen displays title “Free AI Money Coach” and subtitle “Understand why you spend. Spend better.”",
+        "Clicking “Start Free (No Login)” initializes/reuses the anonymous session and navigates to DashboardScreen.",
+        "No “Continue with Email” button or EmailScreen route is shown anywhere in the UI."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Implement backend persistence for minimal GDPR-friendly storage scoped to the anonymous session: an Expenses collection and a Session record keyed by session_id.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "🧪 DATA STORAGE (MINIMAL)\nExpenses Table\namount\ncategory\ntime\ndate\nday_of_week\n\nSession Table\nsession_id\nemail (optional)",
+          "Data storage schema: Expenses table (amount, category, time, date, day_of_week) and Session table (session_id, optional email omitted)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend stores expenses keyed by session_id and can return expenses for a given session_id.",
+        "Each saved expense stores: amount, category, time, date, day_of_week.",
+        "Session records store at least session_id; email is not stored or required."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Build DashboardScreen to load the last 7 days of expenses for the current session and display: weekly total spend (₹), top category, and an AI Insight card containing the generated insight text.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 2: MAIN DASHBOARD\nSection 1: Weekly Summary Card\nThis week you spent: ₹{{WEEK_TOTAL}}\nBiggest category: {{TOP_CATEGORY}}\n\nSection 2: AI Insight Card\nTitle: “AI Insight”\nText (dynamic):\n{{AI_INSIGHT}}\n\nLogic (On Load)\nFETCH last 7 days expenses\nCALCULATE:\n- total spend\n- top category\n- average spend\nRUN BehaviourRules\nSEND results to AI Insight Prompt\nDISPLAY response"
+        ]
+      },
+      "acceptanceCriteria": [
+        "On dashboard load, the app fetches expenses from the last 7 days for the current session and computes WEEK_TOTAL and TOP_CATEGORY.",
+        "Dashboard shows a Weekly Summary card with currency symbol “₹” and the computed totals.",
+        "Dashboard shows an “AI Insight” card with generated text based on BehaviourRules output and spending summary.",
+        "Dashboard includes buttons for “Add Expense” and “Ask AI Coach” that navigate to their respective screens/modals."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Create AddExpenseScreen (page or modal) that allows manual expense entry with inputs: Amount (number), Category (Food/Transport/Shopping/Entertainment/Bills/Other), and auto-filled Date/Time; saving persists the expense for the current session and returns to DashboardScreen with refreshed stats and AI insight.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 3: ADD EXPENSE SCREEN / MODAL\nInput: Amount\nDropdown: Category\nFood\nTransport\nShopping\nEntertainment\nBills\nOther\nTime: Auto-filled\nDate: Auto-filled\nButton: Save Expense\n\nLogic\nON Save:\n→ store expense in database\n→ refresh behaviour analysis\n→ return to DashboardScreen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Add Expense UI includes Amount input, Category dropdown with exactly the specified categories, and non-editable (or defaulted) Date/Time fields auto-filled to current values.",
+        "Saving an expense persists it to backend storage under the current session_id.",
+        "After save, the app navigates back to DashboardScreen and re-fetches/recomputes weekly summary + habits + AI insight."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Implement BehaviourRules as a deterministic rules engine that analyzes recent expenses and outputs up to 2 friendly habit strings based on: late-night impulse spending, weekend overspending, and category dominance.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 4: BEHAVIOUR RULE ENGINE (LOGIC BLOCK)\nRule 1: Late Night Impulse\nIF expense.time BETWEEN 20:00–24:00\nAND expense.amount > average_amount * 1.3\n→ habit = \"Late-night impulse spending\"\n\nRule 2: Weekend Overspending\nIF weekend_spend > weekday_average * 1.4\n→ habit = \"Weekend spending spike\"\n\nRule 3: Category Dominance\nIF category_spend > 30% of total\n→ habit = \"Heavy spending on {{category}}\"\n\nOutput Structure\nDetectedHabits = [ habit_1, habit_2 ]\n\n(Max 2 habits only — keep it friendly)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Given a set of expenses and computed averages, the rules engine returns a list of 0–2 habit strings.",
+        "Rule 1 triggers only for expenses between 20:00–24:00 with amount > average_amount * 1.3.",
+        "Rule 2 triggers when weekend_spend > weekday_average * 1.4.",
+        "Rule 3 triggers when any category_spend > 30% of total and includes the category name in the habit string.",
+        "If more than 2 rules trigger, only 2 habits are returned (deterministic ordering documented/consistent)."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Implement DailyInsightAI generation for the dashboard using the user-provided prompt exactly, filling in DetectedHabits, and ensure the output is friendly, non-judgmental, jargon-free, explains why, suggests one small improvement, and is under 80 words.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 5: AI INSIGHT PROMPT (AUTO)\nPrompt (EXACT)\nYou are a behavioural finance coach.\n\nAnalyze the user's spending habits below.\n\nDetected habits:\n{{DetectedHabits}}\n\nRules:\n- Be friendly\n- No judgement\n- No financial jargon\n- Explain WHY the habit happens\n- Suggest one small improvement\n\nKeep response under 80 words.\n\nOutput\n\n→ Displayed on Dashboard AI Insight Card"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The exact prompt text is used verbatim aside from substituting {{DetectedHabits}}.",
+        "The generated dashboard insight is displayed in the AI Insight card.",
+        "The displayed insight is capped to < 80 words (enforced in UI and/or generation).",
+        "If no habits are detected, the insight still renders and remains friendly and actionable (without inventing habits)."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Create AICoachScreen with chat history and input box (placeholder: “Ask me about your spending habits…”) and generate responses using the provided chat prompt with injected DetectedHabits, WEEK_TOTAL, and TOP_CATEGORY context.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 6: AI COACH CHAT\nUI Components\nChat input box\nChat history\nPlaceholder text:\n“Ask me about your spending habits…”\n\nAI Prompt (Chat)\nYou are a calm, supportive AI money coach.\n\nUser habits:\n{{DetectedHabits}}\n\nUser spending summary:\n- Weekly total: {{WEEK_TOTAL}}\n- Top category: {{TOP_CATEGORY}}\n\nRules:\n- Be empathetic\n- Avoid shame\n- Give 1 actionable tip\n- Keep replies short\n\nUser message:\n{{USER_MESSAGE}}"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Chat screen shows a scrollable chat history and a text input with the exact placeholder text.",
+        "Submitting a user message appends it to history and triggers an AI response generated from the provided prompt with substitutions.",
+        "AI replies are short, empathetic, avoid shame, and include exactly one actionable tip per message (best-effort with guardrails).",
+        "Chat uses the current session’s latest computed habits and weekly summary context."
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Implement NudgeEngine background logic that runs at most once per day per session and produces a nudge message when the user overspends in the same category 3 times, using the provided example nudge template.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 8: SMART NUDGES (BACKGROUND)\nLogic Block\nNudgeEngine\nRuns once per day max.\n\nExample Logic\nIF user overspends in same category 3 times\n→ send nudge:\n\"You often spend on {{category}} around this time.\nWant to pause before the next one?\""
+        ]
+      },
+      "acceptanceCriteria": [
+        "NudgeEngine does not execute more than once per calendar day per session_id (based on stored last-run date).",
+        "When the overspend condition occurs (same category overspend 3 times), the engine generates the nudge string with the category substituted.",
+        "Nudges are stored for the session and can be fetched by the frontend (even if the UI display is minimal)."
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Add a coherent, non-blue/non-purple visual theme and layout system across LandingScreen, DashboardScreen, AddExpenseScreen, and AICoachScreen (typography, spacing, card style, button hierarchy) consistent with a calm personal-finance coach feel.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Build App Name: MoneyCoach AI",
+          "Free Web App"
+        ]
+      },
+      "acceptanceCriteria": [
+        "App uses a consistent color palette (avoiding blue & purple), typography, and component styling across all screens.",
+        "Primary/secondary button styles are clearly differentiated and consistent.",
+        "Cards (Weekly Summary, AI Insight) share a consistent design language."
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "text": "Add generated static image assets to the frontend and incorporate them into the UI (e.g., landing hero and app mark) by serving them from frontend/public/assets/generated without routing images through the backend.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "SCREEN 0: LANDING / START SCREEN"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Generated image files exist under frontend/public/assets/generated and are referenced directly by the frontend.",
+        "LandingScreen visibly includes the hero illustration and the app mark in a tasteful, non-distracting way.",
+        "No backend endpoints are created to serve these static images."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not implement email-only login or any email collection UI; email feature is disabled.",
+    "Do not use external AI providers (no OpenAI/Anthropic or external model APIs).",
+    "Backend must remain a single Motoko actor (all logic in backend/main.mo); only add backend/migration.mo if state upgrades require it.",
+    "Do not modify files under frontend/src/components/ui or other immutable paths listed in SYSTEM_CONTEXT; compose existing UI components instead."
+  ],
+  "nonGoals": [
+    "Weekly email summaries (optional in spec)",
+    "CSV export (optional in spec)",
+    "Financial health score (optional in spec)",
+    "Bank sync, investments, credit scores, paid plans",
+    "Real-time messaging or push notifications"
+  ],
+  "imageRequirements": {
+    "required": [
+      "Calm personal-finance hero illustration with abstract coins, receipt shapes, and a notebook in warm earth tones (moneycoach-hero.dim_1600x900.png)",
+      "Simple app mark icon combining a coin + checkmark motif, flat vector style, warm neutral palette (moneycoach-mark.dim_512x512.png)"
+    ],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

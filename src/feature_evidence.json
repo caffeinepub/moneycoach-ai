@@ -1,0 +1,162 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-implement-anonymous-no-login-session-initialization-on-first-app-use-and-persist-a-session-id-locally-so-a-returning-user-continues-the-same-session-without-any-authentication-flow",
+      "featureTitle": "Implement anonymous, no-login session initialization on first app use and persist a session_id locally so a returning user continues the same session without any authentication flow.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/main.tsx",
+        "frontend/src/session/SessionProvider.tsx",
+        "frontend/src/session/useAnonymousSession.ts"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-the-landingscreen-ui-with-the-specified-copy-and-a-single-primary-call-to-action-that-starts-the-app-using-anonymous-access-and-routes-to-the-dashboard",
+      "featureTitle": "Create the LandingScreen UI with the specified copy and a single primary call-to-action that starts the app using anonymous access and routes to the dashboard.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/LandingScreen.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-build-dashboardscreen-to-load-the-last-7-days-of-expenses-for-the-current-session-and-display-weekly-total-spend-top-category-and-an-ai-insight-card-containing-the-generated-insight-text",
+      "featureTitle": "Build DashboardScreen to load the last 7 days of expenses for the current session and display: weekly total spend (₹), top category, and an AI Insight card containing the generated insight text.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/DashboardScreen.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-addexpensescreen-page-or-modal-that-allows-manual-expense-entry-with-inputs-amount-number-category-food-transport-shopping-entertainment-bills-other-and-auto-filled-date-time-saving-persists-the-expense-for-the-current-session-and-returns-to-dashboardscreen-with-refreshed-stats-and-ai-insight",
+      "featureTitle": "Create AddExpenseScreen (page or modal) that allows manual expense entry with inputs: Amount (number), Category (Food/Transport/Shopping/Entertainment/Bills/Other), and auto-filled Date/Time; saving persists the expense for the current session and returns to DashboardScreen with refreshed stats and AI insight.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/AddExpenseScreen.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-5"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-dailyinsightai-generation-for-the-dashboard-using-the-user-provided-prompt-exactly-filling-in-detectedhabits-and-ensure-the-output-is-friendly-non-judgmental-jargon-free-explains-why-suggests-one-small-improvement-and-is-under-80-words",
+      "featureTitle": "Implement DailyInsightAI generation for the dashboard using the user-provided prompt exactly, filling in DetectedHabits, and ensure the output is friendly, non-judgmental, jargon-free, explains why, suggests one small improvement, and is under 80 words.",
+      "files": [
+        "frontend/src/ai/insight.ts",
+        "frontend/src/ai/prompts.ts",
+        "frontend/src/pages/DashboardScreen.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-7"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-aicoachscreen-with-chat-history-and-input-box-placeholder-ask-me-about-your-spending-habits-and-generate-responses-using-the-provided-chat-prompt-with-injected-detectedhabits-week-total-and-top-category-context",
+      "featureTitle": "Create AICoachScreen with chat history and input box (placeholder: “Ask me about your spending habits…”) and generate responses using the provided chat prompt with injected DetectedHabits, WEEK_TOTAL, and TOP_CATEGORY context.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/ai/coach.ts",
+        "frontend/src/pages/AICoachScreen.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-8"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-coherent-non-blue-non-purple-visual-theme-and-layout-system-across-landingscreen-dashboardscreen-addexpensescreen-and-aicoachscreen-typography-spacing-card-style-button-hierarchy-consistent-with-a-calm-personal-finance-coach-feel",
+      "featureTitle": "Add a coherent, non-blue/non-purple visual theme and layout system across LandingScreen, DashboardScreen, AddExpenseScreen, and AICoachScreen (typography, spacing, card style, button hierarchy) consistent with a calm personal-finance coach feel.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/AppLayout.tsx",
+        "frontend/src/index.css",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-10"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-generated-static-image-assets-to-the-frontend-and-incorporate-them-into-the-ui-e-g-landing-hero-and-app-mark-by-serving-them-from-frontend-public-assets-generated-without-routing-images-through-the-backend",
+      "featureTitle": "Add generated static image assets to the frontend and incorporate them into the UI (e.g., landing hero and app mark) by serving them from frontend/public/assets/generated without routing images through the backend.",
+      "files": [
+        "frontend/src/pages/LandingScreen.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-11"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
